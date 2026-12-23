@@ -82,6 +82,10 @@ for (const button of choices) {
   button.addEventListener('click', () => choose(button.dataset.pick));
 }
 flipButton.addEventListener('click', flip);
+// A held Enter key keeps pressing the button, which would start flip after flip.
+flipButton.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && event.repeat) event.preventDefault();
+});
 
 // Some browsers remember a button's enabled state across a refresh.
 flipButton.disabled = true;

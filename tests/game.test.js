@@ -306,6 +306,27 @@ play('two rounds by keyboard: focus stays on Flip', { results: ['heads', 'tails'
   assertLanded(await look(page), 'tails', 'tails');
 });
 
+for (const key of ['Enter', 'Space']) {
+  play(`holding down ${key} on Flip flips once, and a new press flips again`, { results: ['heads', 'tails'], fast: true }, async (page) => {
+    const flips = () => page.evaluate(() => window.randomCalls);
+    await button(page, 'Heads').click();
+    await button(page, 'Flip').focus();
+    // Calling down again without up sends a repeat, as a held key does. This lasts several spins.
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(30);
+    }
+    await page.keyboard.up(key);
+    await landed(page);
+    assert.equal(await flips(), 1);
+    assertLanded(await look(page), 'heads', 'heads');
+    await page.keyboard.press(key);
+    await landed(page);
+    assert.equal(await flips(), 2);
+    assertLanded(await look(page), 'heads', 'tails');
+  });
+}
+
 // ---- Fairness ----
 
 play('10,000 flips through the real buttons are fair, whatever the pick or last result', {}, async (page) => {
