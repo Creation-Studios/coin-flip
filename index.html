@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin Flip</title>
+  <link rel="icon" href="heads.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- game.js keeps data-state (ready, flipping, result) and data-side (heads, tails) up to date. -->
+  <main class="game" data-state="ready" data-side="heads">
+    <h1 class="title">Coin Flip</h1>
+
+    <p class="message" role="status"><span class="message-hint">Pick a side.</span></p>
+
+    <div class="coin" aria-hidden="true">
+      <div class="coin-inner">
+        <img class="face face-heads" src="heads.svg" alt="" draggable="false">
+        <img class="face face-tails" src="tails.svg" alt="" draggable="false">
+      </div>
+    </div>
+
+    <div class="choices" role="group" aria-label="Your pick">
+      <button class="choice" type="button" data-pick="heads" aria-pressed="false">
+        <span class="choice-name">Heads</span>
+        <span class="choice-mark" aria-hidden="true">your pick</span>
+      </button>
+      <button class="choice" type="button" data-pick="tails" aria-pressed="false">
+        <span class="choice-name">Tails</span>
+        <span class="choice-mark" aria-hidden="true">your pick</span>
+      </button>
+    </div>
+
+    <button class="flip" type="button" disabled>Flip</button>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

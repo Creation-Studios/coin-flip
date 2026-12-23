@@ -1,0 +1,78 @@
+/* TEMPORARY plain styling. The artist replaces this whole file. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #111;
+  font: 18px/1.3 sans-serif;
+}
+
+.game {
+  --coin: min(60vw, 36vh, 420px);
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: space-evenly;
+  width: min(100%, 480px);
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.title { margin: 0; font-size: 28px; }
+
+.message { margin: 0; min-height: 52px; text-align: center; }
+.message span { display: block; }
+.message-side { font-weight: bold; }
+
+.coin { width: var(--coin); height: var(--coin); perspective: 900px; }
+.coin-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; }
+.face-tails { transform: rotateX(180deg); }
+
+/* Each spin starts from the side already showing and ends on data-side.
+   At landing the angle drops back to 0 or 180 with no transition, which looks identical. */
+[data-side="tails"] .coin-inner { transform: rotateX(180deg); }
+[data-state="flipping"] .coin-inner {
+  transform: rotateX(1800deg);
+  transition: transform var(--flip-time, 1s) ease-out;
+}
+[data-state="flipping"][data-side="tails"] .coin-inner { transform: rotateX(1980deg); }
+
+.choices { display: flex; gap: 12px; width: 100%; }
+
+button {
+  min-height: 56px;
+  border: 2px solid #111;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+.choice { flex: 1; }
+.choice span { display: block; }
+.choice-mark { visibility: hidden; font-size: 14px; }
+.choice[aria-pressed="true"] { border-width: 5px; font-weight: bold; }
+.choice[aria-pressed="true"] .choice-mark { visibility: visible; }
+.flip { width: 100%; }
+.flip:disabled { border-style: dashed; color: #595959; }
+button:focus-visible { outline: 4px solid #0050d0; outline-offset: 2px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .game {
+    --coin: min(40vw, 80vh);
+    grid-template-columns: auto 1fr;
+    column-gap: 24px;
+    width: min(100%, 720px);
+  }
+  .coin { grid-column: 1; grid-row: 1 / 5; align-self: center; }
+  .title, .message, .choices, .flip { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Holds the old side through the pause, so the coin and the words change together. */
+  [data-state="flipping"] .coin-inner { transition: transform 0s 10s; }
+}
