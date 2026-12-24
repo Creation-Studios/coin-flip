@@ -44,11 +44,11 @@ For each run, write down the exact version, the browsers used, and anything that
 
 ## Simple and free
 
-- [ ] **25.** The only controls are Heads, Tails and Flip, all on one screen.
+- [ ] **25.** The only controls are these four: Back to games (shown as "Games"), Heads, Tails and Flip, all on one screen.
 - [ ] **26.** There is no score, streak, history, betting, theme choice, account, sharing, settings or sound.
-- [ ] **27.** The game makes no requests to other sites and uses no paid service or asset.
+- [ ] **27.** The game makes no requests to other sites and uses no paid service or asset. Pressing the Games button is the only thing that opens another site, and it opens only the games hub.
 - [ ] **28.** Automated tests cover picking, flipping, the result and flipping again, and they all pass.
-- [ ] **29.** This folder holds only the game, its tests and this checklist. No samples, screenshots or installed test tools.
+- [ ] **29.** This folder holds only the game, its tests, this checklist and `README.md`. No samples, screenshots or installed test tools.
 
 ## Details that are easy to break
 
@@ -59,3 +59,22 @@ For each run, write down the exact version, the browsers used, and anything that
 - [ ] **E. Opening screen:** the coin shows heads, with the "Pick a side." line and no result message.
 - [ ] **F. Holding Enter or Space on Flip:** gives one flip, not flip after flip. Letting go and pressing again flips again.
 - [ ] **G. Trying to break it:** double-clicking Flip, leaving the page and coming back, and turning the phone during a spin all leave the game working, with the coin and words agreeing.
+
+## Games button, back to the games hub (#16)
+
+- [ ] **30.** A button showing a back arrow and "Games" is at the top left. Its screen reader name is "Back to games".
+- [ ] **31.** Pressing it opens exactly `https://creation-studios.github.io/` in the same tab, with no question and no new tab.
+- [ ] **32.** It works on opening, after a pick, during a spin and after a result, each by touch, by mouse, and by keyboard with Enter and with Space.
+- [ ] **33.** The hub address appears only once in the game's code, not counting tests or the README.
+- [ ] **34.** The button is at least 44×44 pixels, its "G" is at least 11 pixels tall, and its contrast is at least 4.5 to 1.
+- [ ] **35.** At every size in items 18 and 19, the button is fully visible and overlaps nothing, and the page doesn't scroll. During a spin at 667×375, the drawn coin doesn't touch it, and a press anywhere on the button still works.
+- [ ] **36.** Tab reaches the button first, and its focus ring shows.
+- [ ] **37.** With a slow hub, holding Enter, then separately holding Space, on the button opens the hub once each time.
+- [ ] **38.** Leaving during a spin and then pressing browser Back gives a working game, with the coin and words agreeing.
+- [ ] **39.** Turning the phone during play and during a spin leaves the button in place and still working.
+- [ ] **40.** On the real hub, both games can be chosen, and each opens.
+- [ ] **41.** Look at pictures of 280×653, 320×640, 320×700 and 360×800 against the wording below. At 280×653 the button's word and the title are only about 2 pixels apart.
+
+> **Known and accepted (#16).** Not a failure. Recheck that it hasn't become worse.
+> On narrow, tall screens outside item 18, the Games button's box overlaps the title's box: about 6 px at 320×640, 10 px at 320×700 and 0.5 px at 360×740 to 360×800. At 320×640 and 320×700, the keyboard focus ring also crosses the edge of the title's "C".
+> It is a failure if the drawn words touch, either one can't be read, a press on the button is lost, or the boxes overlap at any size in item 18 or 19.
