@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 
 const FOLDER_URL = pathToFileURL(path.join(__dirname, '..')).href + '/';
 const GAME_URL = FOLDER_URL + 'index.html';
+const HUB_URL = 'https://creation-studios.github.io/';
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const COMPUTER = { viewport: { width: 1920, height: 1080 } };
 const RESULT_WORDS = /heads|tails|right|wrong/i;
@@ -66,7 +67,8 @@ const look = (page) => page.evaluate(() => {
     message: document.querySelector('.message').textContent,
     picks: pressed.map((choice) => choice.dataset.pick),
     flipDisabled: document.querySelector('.flip').disabled,
-    focus: document.activeElement.textContent.trim().split(/\s/)[0],
+    // The Games button has no text, only a screen reader name.
+    focus: document.activeElement.ariaLabel ?? document.activeElement.textContent.trim().split(/\s/)[0],
   };
 });
 
@@ -288,6 +290,8 @@ play('a full round by touch on a phone', { ...PHONE, results: ['heads'] }, async
 
 play('two rounds by keyboard: focus stays on Flip', { results: ['heads', 'tails'] }, async (page) => {
   await page.keyboard.press('Tab');
+  assert.equal((await look(page)).focus, 'Back to games');
+  await page.keyboard.press('Tab');
   assert.equal((await look(page)).focus, 'Heads');
   await page.keyboard.press('Tab');
   assert.equal((await look(page)).focus, 'Tails');
@@ -371,7 +375,7 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [1920, 1080],
     const check = async (moment) => {
       const { boxes, scrolls } = await page.evaluate(() => ({
         scrolls: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
-        boxes: ['.title', '.message', '.coin', '[data-pick=heads]', '[data-pick=tails]', '.flip'].map((selector) => {
+        boxes: ['.games-button', '.title', '.message', '.coin', '[data-pick=heads]', '[data-pick=tails]', '.flip'].map((selector) => {
           const { left, top, right, bottom } = document.querySelector(selector).getBoundingClientRect();
           return { selector, left, top, right, bottom };
         }),
@@ -385,7 +389,7 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [1920, 1080],
         }
         const [w, h] = [a.right - a.left, a.bottom - a.top];
         if (a.selector === '.coin') assert.ok(Math.abs(w - h) < 1, `${moment}: the coin is stretched`);
-        if (/pick|flip/.test(a.selector)) assert.ok(w >= 44 && h >= 44, `${moment}: ${a.selector} is ${w}x${h}`);
+        if (/pick|flip|games/.test(a.selector)) assert.ok(w >= 44 && h >= 44, `${moment}: ${a.selector} is ${w}x${h}`);
       }
     };
     await check('opening');
@@ -397,12 +401,107 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [1920, 1080],
   });
 }
 
+// ---- Back to games ----
+
+// Does the press, then checks it opened the games page once, in the same tab, with no question.
+// The games page is answered here, so the test needs no internet.
+async function assertLeaves(page, context, press) {
+  await context.route(HUB_URL, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Games</title>' }));
+  const outside = [];
+  context.on('request', (request) => {
+    if (!request.url().startsWith(FOLDER_URL)) outside.push(request.url());
+  });
+  const questions = [];
+  page.on('dialog', (dialog) => { questions.push(dialog.message()); dialog.accept(); });
+  await press();
+  await page.waitForURL(HUB_URL, { timeout: 3000 });
+  assert.equal(await page.title(), 'Games');
+  assert.equal(context.pages().length, 1, 'a new tab opened');
+  assert.deepEqual(questions, []);
+  assert.deepEqual(outside, [HUB_URL]);
+}
+
+const reach = {
+  opening: async () => {},
+  'after a pick': async (page) => { await button(page, 'Heads').click(); },
+  'during a spin': async (page) => {
+    await setFlipTime(page, '60s'); // still spinning however slow the test is
+    await button(page, 'Heads').click();
+    await button(page, 'Flip').click();
+    assert.equal((await look(page)).state, 'flipping');
+  },
+  'after a result': async (page) => {
+    await setFlipTime(page, '50ms');
+    await button(page, 'Heads').click();
+    await button(page, 'Flip').click();
+    await landed(page);
+  },
+};
+const pressWith = {
+  mouse: (page) => button(page, 'Back to games').click(),
+  touch: (page) => button(page, 'Back to games').tap(),
+  Enter: async (page) => { await button(page, 'Back to games').focus(); await page.keyboard.press('Enter'); },
+  Space: async (page) => { await button(page, 'Back to games').focus(); await page.keyboard.press('Space'); },
+};
+for (const [moment, getThere] of Object.entries(reach)) {
+  for (const [way, press] of Object.entries(pressWith)) {
+    play(`Back to games, ${moment}, by ${way}: opens the games page`, way === 'touch' ? PHONE : {}, async (page, context) => {
+      await getThere(page);
+      await assertLeaves(page, context, () => press(page));
+    });
+  }
+}
+
+const SIDEWAYS = { viewport: { width: 667, height: 375 } };
+
+// Holds a spin still at a share of the way through, from 0 to 1.
+const holdSpin = (page, share) => page.evaluate((at) => {
+  const moves = document.getAnimations();
+  for (const move of moves) {
+    move.pause();
+    move.currentTime = at * move.effect.getComputedTiming().duration;
+  }
+  return moves.length;
+}, share);
+
+for (const side of ['heads', 'tails']) {
+  play(`667x375, spinning to ${side}: the drawn coin never touches Back to games`, { ...SIDEWAYS, results: [side] }, async (page) => {
+    await setFlipTime(page, '60s');
+    await button(page, 'Heads').click();
+    const clip = await button(page, 'Back to games').boundingBox();
+    // With the button hidden, its patch of screen holds only paper, unless the coin is drawn there.
+    await page.addStyleTag({ content: '.games-button { visibility: hidden; }' });
+    const paper = await page.screenshot({ clip });
+    await button(page, 'Flip').click();
+    for (let percent = 0; percent <= 100; percent++) {
+      assert.equal(await holdSpin(page, percent / 100), 2, 'expected the toss and the turn');
+      assert.ok(paper.equals(await page.screenshot({ clip })), `the coin is drawn there ${percent}% through`);
+    }
+    // The same comparison does notice a coin that is there: face on, and moved up to the button.
+    await page.addStyleTag({ content: '.coin { left: -60px; top: -60px; }' });
+    await holdSpin(page, 0);
+    assert.ok(!paper.equals(await page.screenshot({ clip })), 'this test cannot see the coin');
+  });
+}
+
+play('667x375, mid-spin: a press where the coin\'s square reaches over Back to games still opens the games page', SIDEWAYS, async (page, context) => {
+  await setFlipTime(page, '60s');
+  await button(page, 'Heads').click();
+  await button(page, 'Flip').click();
+  await holdSpin(page, 0.4); // the top of the toss
+  const games = await button(page, 'Back to games').boundingBox();
+  const coin = await page.locator('.coin').boundingBox();
+  const [right, bottom] = [games.x + games.width, games.y + games.height];
+  assert.ok(coin.x < right && coin.y < bottom, 'the coin no longer reaches the button, so this test proves nothing');
+  await assertLeaves(page, context, () => page.mouse.click(coin.x + 1, (coin.y + bottom) / 2));
+});
+
 // ---- Simple and free ----
 
-play('the only controls are Heads, Tails and Flip', COMPUTER, async (page) => {
+play('the only controls are Back to games, Heads, Tails and Flip', COMPUTER, async (page) => {
   const controls = await page.locator('button, a, input, select, textarea, audio, video, [tabindex]').evaluateAll(
-    (list) => list.map((element) => element.textContent.trim().split(/\s/)[0]));
-  assert.deepEqual(controls, ['Heads', 'Tails', 'Flip']);
+    (list) => list.map((element) => element.ariaLabel ?? element.textContent.trim().split(/\s/)[0]));
+  assert.deepEqual(controls, ['Back to games', 'Heads', 'Tails', 'Flip']);
 });
 
 play('a round loads only files from the game folder', { fast: true }, async (page) => {

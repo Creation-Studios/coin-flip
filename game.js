@@ -1,5 +1,6 @@
 'use strict';
 
+const GAMES_URL = 'https://creation-studios.github.io/';
 const DEFAULT_FLIP_MS = 1000;
 // With reduced motion there is no spin, only a pause long enough to see the old message clear.
 const REDUCED_MOTION_MS = 400;
@@ -8,6 +9,7 @@ const game = document.querySelector('.game');
 const message = document.querySelector('.message');
 const choices = [...document.querySelectorAll('.choice')];
 const flipButton = document.querySelector('.flip');
+const gamesButton = document.querySelector('.games-button');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let pick = null;
@@ -82,6 +84,7 @@ for (const button of choices) {
   button.addEventListener('click', () => choose(button.dataset.pick));
 }
 flipButton.addEventListener('click', flip);
+gamesButton.addEventListener('click', () => { location.href = GAMES_URL; });
 // A held Enter key keeps pressing the button, which would start flip after flip.
 flipButton.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && event.repeat) event.preventDefault();
