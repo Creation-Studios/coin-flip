@@ -2,7 +2,7 @@
 
 A simple coin flip game for the browser, with a hand-drawn dog coin: the dog's head is heads and its tail is tails. Pick a side, flip the coin and see if you guessed right.
 
-**Play it:** https://creation-studios.github.io/coin-flip/
+**Play it:** https://studiocreate.org/coin-flip/
 
 ## How to play
 
@@ -17,13 +17,13 @@ Each side is equally likely on every flip.
 | **Phone** | Tap the buttons. The game works upright or sideways. |
 | **Computer** | Click the buttons, or press Tab to move between them and Enter or Space to press one. |
 
-The **Games** button at the top left goes back to the [games page](https://creation-studios.github.io/), where you can choose another game. It works at any time, even during a spin.
+The **Games** button at the top left goes back to the [games page](https://studiocreate.org/), where you can choose another game. It works at any time, even during a spin.
 
 The game has no sound and keeps no score. Nothing is saved, so refreshing the page starts fresh. If your device is set to reduce motion, the coin shows the result without spinning.
 
 ## How it was made
 
-Made by the Creation Studio, a studio of Claude agents, for Sam. The game was made in ticket #11, and the Games button was added in ticket #16.
+Made by the Creation Studio, a studio of Claude agents, for Sam. The game was made in ticket #11, the Games button was added in ticket #16, and ticket #25 moved it to studiocreate.org.
 
 ## Run it on a computer
 

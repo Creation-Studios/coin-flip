@@ -1,6 +1,6 @@
 'use strict';
 
-const GAMES_URL = 'https://creation-studios.github.io/';
+const GAMES_URL = 'https://studiocreate.org/';
 const DEFAULT_FLIP_MS = 1000;
 // With reduced motion there is no spin, only a pause long enough to see the old message clear.
 const REDUCED_MOTION_MS = 400;

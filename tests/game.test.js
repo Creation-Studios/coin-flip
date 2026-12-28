@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 
 const FOLDER_URL = pathToFileURL(path.join(__dirname, '..')).href + '/';
 const GAME_URL = FOLDER_URL + 'index.html';
-const HUB_URL = 'https://creation-studios.github.io/';
+const HUB_URL = 'https://studiocreate.org/';
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const COMPUTER = { viewport: { width: 1920, height: 1080 } };
 const RESULT_WORDS = /heads|tails|right|wrong/i;

@@ -63,7 +63,7 @@ For each run, write down the exact version, the browsers used, and anything that
 ## Games button, back to the games hub (#16)
 
 - [ ] **30.** A button showing a back arrow and "Games" is at the top left. Its screen reader name is "Back to games".
-- [ ] **31.** Pressing it opens exactly `https://creation-studios.github.io/` in the same tab, with no question and no new tab.
+- [ ] **31.** Pressing it opens exactly `https://studiocreate.org/` in the same tab, with no question and no new tab.
 - [ ] **32.** It works on opening, after a pick, during a spin and after a result, each by touch, by mouse, and by keyboard with Enter and with Space.
 - [ ] **33.** The hub address appears only once in the game's code, not counting tests or the README.
 - [ ] **34.** The button is at least 44×44 pixels, its "G" is at least 11 pixels tall, and its contrast is at least 4.5 to 1.
